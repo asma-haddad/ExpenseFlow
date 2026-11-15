@@ -1,4 +1,5 @@
 ﻿using ExpenseFlow.Api.Authorization;
+using ExpenseFlow.Application.Features.Expense.Command.Add;
 using ExpenseFlow.Application.Features.Expense.Query.GetAll;
 using ExpenseFlow.Domain.Base;
 using ExpenseFlow.Domain.Base.Dto;
@@ -22,23 +23,14 @@ namespace ExpenseFlow.Api.Controllers.Dashboard
             var result = await sender.Send(request);
             return result.GetResult();
         }
+
+        [HttpPost]
+        // [Produces(typeof(GetAllDataResponse<GetAllUserQuery.Response>))]
+        [DashboardAuthorized((PermissionType.AddExpense))]
+        public async Task<IActionResult> AddExpense([FromBody] AddExpenseCommand.Request request)
+        {
+            var result = await sender.Send(request);
+            return result.GetResult();
+        }
     }
 }
-
-//public class DashbordCategoryController(ISender sender) : ControllerBase
-//{
-//    [HttpGet]
-//    [DashboardAuthorized(nameof(PermissionType.GetCategory))]
-//    [Produces(typeof(GetAllDataResponse<GetAllCategoryQuery.Response>))]
-//    public async Task<IActionResult> GetAllCategory([FromQuery] GetAllCategoryQuery.Request request)
-//    {
-//        var result = await sender.Send(request);
-//        return result.GetResult();
-//    }
-//    [HttpPost]
-//    [DashboardAuthorized(nameof(PermissionType.AddCategory))]
-//    public async Task<IActionResult> AddCategory(AddCategoryCommand.Request request)
-//    {
-//        var result = await sender.Send(request);
-//        return result.GetResult();
-//    }

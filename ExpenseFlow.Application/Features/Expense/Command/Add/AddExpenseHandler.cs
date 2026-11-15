@@ -1,8 +1,10 @@
 ﻿using ExpenseFlow.Application.Abstraction;
+using ExpenseFlow.Application.Services.Interface;
 using ExpenseFlow.Domain.Base;
 using ExpenseFlow.Domain.Base.Language;
 using ExpenseFlow.Domain.Model.Expense;
 using ExpenseFlow.Infrastructure.Data;
+using Hangfire;
 using Microsoft.AspNetCore.Http;
 
 namespace ExpenseFlow.Application.Features.Expense.Command.Add
@@ -26,6 +28,9 @@ namespace ExpenseFlow.Application.Features.Expense.Command.Add
                 UserId = request.UserId,
             };
             await context.Expense.AddAsync(entity, cancellationToken);
+            BackgroundJob.Schedule<IExpenseReminderJob>(
+            job => job.RemindAsync(entity.Id),
+             TimeSpan.FromMinutes(1));
             await context.SaveChangesAsync();
             return result;
         }

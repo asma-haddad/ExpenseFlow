@@ -5,7 +5,7 @@ using ExpenseFlow.Domain.Base.Dto;
 using ExpenseFlow.Domain.Shared.Enum;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
-namespace ExpenseFlow.Api.Controllers.ExpenseFlow;
+namespace ExpenseFlow.Api.Controllers.Dashboard;
 
 [ApiController]
 [Route("api/[controller]")]

@@ -22,7 +22,9 @@ public class ExceptionHandlingMiddleware
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unhandled exception for {Method} {Path}", context.Request.Method, context.Request.Path);
+            // Exception messages can contain submitted credentials or database values.
+            _logger.LogError("Unhandled {ExceptionType} for {Method} {Path}. Stack: {StackTrace}",
+                ex.GetType().FullName, context.Request.Method, context.Request.Path, ex.StackTrace);
 
             if (context.Response.HasStarted)
                 throw;
@@ -35,7 +37,8 @@ public class ExceptionHandlingMiddleware
                 Status = StatusCodes.Status500InternalServerError,
                 Title = "Unexpected error",
                 Detail = "An unexpected error occurred.",
-                Instance = context.Request.Path
+                Instance = context.Request.Path,
+                Extensions = { ["correlationId"] = context.TraceIdentifier }
             });
         }
     }

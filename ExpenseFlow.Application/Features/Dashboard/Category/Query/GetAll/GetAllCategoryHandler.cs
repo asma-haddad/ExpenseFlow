@@ -14,7 +14,6 @@ namespace ExpenseFlow.Application.Features.Dashboard.Category.Query.GetAll
         public GetAllCategoryHandler(AppDbContext context, IHttpContextAccessor httpContextAccessor) : base(context, httpContextAccessor)
         {
         }
-
         public async Task<Result<GetAllDataResponse<GetAllCategoryQuery.Response>>> Handle(GetAllCategoryQuery.Request request, CancellationToken cancellationToken)
         {
             var result = new Result<GetAllDataResponse<GetAllCategoryQuery.Response>>();
@@ -24,11 +23,8 @@ namespace ExpenseFlow.Application.Features.Dashboard.Category.Query.GetAll
            {
                Id = c.Id,
                Tilte = c.Title.ToDto()
-
            }).PaginateAsync(request);
-
             return result;
-
         }
     }
 }

@@ -1,8 +1,8 @@
 using EasyDatabaseManager.Configuration;
 using EasyDatabaseManager.Endpoints;
 using ExpenseFlow.Api.Extension;
+using ExpenseFlow.Api.Filters;
 using ExpenseFlow.Api.Middleware;
-using ExpenseFlow.Application.Services.AutoAssignment;
 using ExpenseFlow.Application.Services.Cop;
 using ExpenseFlow.Application.Services.Email;
 using ExpenseFlow.Application.Services.Excel;
@@ -13,7 +13,10 @@ using ExpenseFlow.Application.Services.Token;
 using ExpenseFlow.Domain.Base.Language;
 using ExpenseFlow.Domain.Model.AuditLog;
 using ExpenseFlow.Infrastructure.Data;
+using ExpenseFlow.Infrastructure.Notification;
 using ExpenseFlow.Infrastructure.Seeder;
+using FirebaseAdmin;
+using Google.Apis.Auth.OAuth2;
 using Hangfire;
 using Hangfire.PostgreSql;
 using Microsoft.AspNetCore.Localization;
@@ -29,7 +32,19 @@ using System.Linq.Dynamic.Core.CustomTypeProviders;
 using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 var builder = WebApplication.CreateBuilder(args);
+var firebaseCredentialsPath =
+    builder.Configuration["Firebase:CredentialsPath"];
 
+if (string.IsNullOrWhiteSpace(firebaseCredentialsPath))
+{
+    throw new InvalidOperationException(
+        "Firebase credentials path is not configured.");
+}
+
+FirebaseApp.Create(new AppOptions
+{
+    Credential = GoogleCredential.FromFile(firebaseCredentialsPath)
+});
 builder.Host.UseSerilog((context, config) =>
 {
     config.ReadFrom.Configuration(context.Configuration);
@@ -45,7 +60,7 @@ builder.WebHost.ConfigureKestrel(o =>
 });
 
 // ---- Services ----
-builder.Services.AddControllers().AddJsonOptions(options =>
+builder.Services.AddControllers(options => options.Filters.Add<CorrelationIdResultFilter>()).AddJsonOptions(options =>
 {
     options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
 });
@@ -53,8 +68,7 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHealthChecks();
-
-builder.Services.AddScoped<IAutoAssignmentService, AutoAssignmentService>();
+builder.Services.AddScoped<IExpenseReminderJob, ExpenseReminderJob>();
 builder.Services.AddScoped<IFileService, FileService>();
 builder.Services.AddScoped<IExcelImportService, ExcelImportService>();
 builder.Services.AddTransient<ITokenService, TokenService>();
@@ -62,6 +76,7 @@ builder.Services.AddScoped<IEmailService, EmailService>();
 builder.Services.AddScoped<IUserRoleHandler, ManagerRoleHandler>();
 builder.Services.AddScoped<IUserRoleHandler, EmployeeRoleHandler>();
 builder.Services.AddScoped<AuditScope>();
+builder.Services.AddScoped<INotificationService, FirebaseNotificationService>();
 builder.Services.AddSingleton(_ =>
 {
     var parsingConfig = new ParsingConfig();
@@ -174,6 +189,7 @@ builder.Services.AddCors(options =>
 {
     options.AddPolicy(FrontendCors, p =>
     {
+        p.WithExposedHeaders(CorrelationIdMiddleware.HeaderName);
         if (allowedOrigins.Length > 0)
         {
             p.WithOrigins(allowedOrigins)
@@ -235,6 +251,8 @@ builder.Services.AddRateLimiter(options =>
 });
 
 var app = builder.Build();
+
+app.UseMiddleware<CorrelationIdMiddleware>();
 
 // ---- Localization ----
 var locOpts =
@@ -318,8 +336,8 @@ if (!isDev)
 
 app.UseSerilogRequestLogging();
 
-app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseMiddleware<AuditLogMiddleware>();
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseHttpsRedirection();
 
@@ -408,10 +426,9 @@ app.UseWhen(
     });
 
 // ---- Rate Limiting ----
-app.UseRateLimiter();
-
 // ---- CORS ----
 app.UseCors(FrontendCors);
+app.UseRateLimiter();
 
 // ---- Auth ----
 app.UseAuthentication();
@@ -424,8 +441,8 @@ app.MapHealthChecks("/health")
 // ---- Controllers ----
 app.MapControllers()
     .RequireRateLimiting("Tight");
-
+app.UseStaticFiles();
 // ---- Easy Database Manager ----
 app.MapEasyDatabaseManager();
-
+app.UseHangfireDashboard();
 app.Run();

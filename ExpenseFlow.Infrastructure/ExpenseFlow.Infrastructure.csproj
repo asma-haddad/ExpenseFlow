@@ -4,10 +4,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>disable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>89741cbf-11e7-4c0f-b882-91bae4e026cf</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="EasyDatabaseManager" Version="1.1.0" />
+    <PackageReference Include="FirebaseAdmin" Version="3.7.0" />
     <PackageReference Include="Hangfire.AspNetCore" Version="1.8.25" />
     <PackageReference Include="Hangfire.Core" Version="1.8.25" />
     <PackageReference Include="Hangfire.PostgreSql" Version="1.21.1" />
@@ -29,12 +31,11 @@
     <PackageReference Include="System.Linq.Dynamic.Core" Version="1.7.1" />
   </ItemGroup>
 
-  <ItemGroup>
-    <ProjectReference Include="..\ExpenseFlow.Domain\ExpenseFlow.Domain.csproj" />
-  </ItemGroup>
+	<ItemGroup>
+		<ProjectReference Include="..\ExpenseFlow.Domain\ExpenseFlow.Domain.csproj" />
+	</ItemGroup>
 
-
-  <ItemGroup Label="ZeeleadStyleFolders">
-    <Folder Include="Data\" />
-  </ItemGroup>
+	<ItemGroup Label="ZeeleadStyleFolders">
+		<Folder Include="Data\" />
+	</ItemGroup>
 </Project>

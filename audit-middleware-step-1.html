@@ -1,0 +1,50 @@
+﻿<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>شرح AuditLogMiddleware — الخطوة الأولى</title>
+<style>
+body { margin: 0; background: #f4f6f8; color: #172235; font-family: Tahoma, Arial, sans-serif; line-height: 1.95; }
+main { max-width: 850px; margin: 40px auto; padding: 32px; background: white; border-radius: 12px; }
+h1 { font-size: 26px; line-height: 1.6; }
+h2 { font-size: 20px; }
+pre { direction: ltr; text-align: left; unicode-bidi: isolate; overflow-x: auto; background: #152033; color: #edf3ff; padding: 18px; border-radius: 8px; line-height: 1.65; }
+code { font-family: Consolas, monospace; direction: ltr; unicode-bidi: isolate; }
+p code { display: inline-block; }
+.note { border-right: 4px solid #d29922; background: #fff8e6; padding: 12px 18px; }
+.path { direction: ltr; text-align: left; overflow-wrap: anywhere; }
+@media (max-width: 600px) { main { margin: 12px; padding: 20px; } }
+</style>
+</head>
+<body>
+<main>
+<h1>الخطوة الأولى: ما وظيفة <bdi>AuditLogMiddleware</bdi>؟</h1>
+<p>هذا الملف يحفظ شرح الخطوة الأولى فقط. شرح توقيت التنفيذ، ومصدر السجلات، وطريقة فتحها يأتي في الخطوات التالية.</p>
+<p class="note"><strong>تنبيه:</strong> الجولة السابقة تضمّنت تعديلات فعلية قبل إيقافها؛ المقاطع التالية من النسخة الحالية بعد تلك التعديلات.</p>
+<p><strong>الملف:</strong> <code>ExpenseFlow.Api/Middleware/AuditLogMiddleware.cs</code><br>
+<strong>الدالة:</strong> <code>InvokeAsync</code></p>
+<p>وظيفته <strong>إكمال معلومات سجلات التدقيق المرتبطة بالطلب وحفظها في قاعدة البيانات</strong>. لا ينشئ سجلًا لكل طلب تلقائيًا؛ يعالج السجلات الموجودة في <code>auditScope.Logs</code>.</p>
+<h2>١. ربط سجلات التدقيق بالطلب</h2>
+<p>يمرّ على سجلات التدقيق، ويضع فيها معرّف الطلب نفسه:</p>
+<pre dir="ltr"><code>foreach (var auditLog in auditScope.Logs)
+{
+    auditLog.CorrelationId = correlationId;
+</code></pre>
+<p>أُخذت قيمة المعرّف من:</p>
+<pre dir="ltr"><code>var correlationId = context.TraceIdentifier;</code></pre>
+<h2>٢. إكمال معلومات التنفيذ</h2>
+<p>يضيف معلومات مثل طريقة HTTP، ومسار الطلب، وكود الاستجابة، ومدة التنفيذ. ومن المقاطع المرتبطة بذلك:</p>
+<pre dir="ltr"><code>auditLog.HttpMethod = context.Request.Method;
+auditLog.ResponseStatus = context.Response.StatusCode.ToString();
+auditLog.ExecutionDuration = stopwatch.ElapsedMilliseconds.ToString();</code></pre>
+<h2>٣. حفظ السجل</h2>
+<p>يضيف السجل إلى مجموعة <code>AuditLog</code> في سياق قاعدة البيانات، ثم يستدعي دالة الحفظ:</p>
+<pre dir="ltr"><code>dataContext.AuditLog.Add(auditLog);
+await dataContext.SaveChangesAuditLogAsync();</code></pre>
+<h2>مثال من مشروع ExpenseFlow</h2>
+<p>عند إضافة مصروف، إذا نتج عن حفظه سجل تدقيق، يُكمل هذا الـMiddleware معلومات ذلك السجل: الطلب الذي سبّب الإضافة، ونتيجة الطلب، ومدته، ومعرّف الربط <code>CorrelationId</code>. بهذا تستطيع ربط تغيير المصروف بالطلب الذي نفّذه.</p>
+<p>أما إذا كانت <code>auditScope.Logs</code> فارغة، فلن يحفظ هذا الـMiddleware أي سجل Audit لذلك الطلب.</p>
+</main>
+</body>
+</html>
