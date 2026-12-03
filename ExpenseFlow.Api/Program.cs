@@ -360,6 +360,7 @@ app.Use(async (ctx, next) =>
 });
 
 // ---- Static Files ----
+app.UseDefaultFiles();
 app.UseStaticFiles();
 
 // ---- Swagger ----

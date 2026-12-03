@@ -31,21 +31,15 @@ namespace ExpenseFlow.Application.Features.Expense.Query.GetAll
                     .ToList()
                 })
                 .FirstOrDefaultAsync(cancellationToken);
-            var query = context.Expense
-               .Where(
-               x =>
-                   request.Query == null
-                   ||
-
-                   EF.Functions.Like(x.User.FirstName + " " + x.User.LastName, $"%{request.Query}%")
-                   ||
-                   x.Title.Search(request.Query)
-                   ||
-                   x.Description.Search(request.Query)
-                  )
-
-
-               .AsNoTracking();
+            var query = context.Expense.AsNoTracking();
+            // Listing without a search must not invoke the database search function.
+            if (!string.IsNullOrWhiteSpace(request.Query))
+            {
+                query = query.Where(x =>
+                    EF.Functions.Like(x.User.FirstName + " " + x.User.LastName, $"%{request.Query}%")
+                    || x.Title.Search(request.Query)
+                    || x.Description.Search(request.Query));
+            }
             if (currentUser == null)
             {
                 result.ThrowException(ErrorMessages.UnAuthenticated, ResultStatus.UnAuthenticated);

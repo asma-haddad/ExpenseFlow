@@ -5,6 +5,7 @@
         Failed,
         IsExist,
         Success,
+        Forbidden,
         NotFound,
         BadRequest,
         UnOthorized,

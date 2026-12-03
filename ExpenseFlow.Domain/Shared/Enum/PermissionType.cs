@@ -15,8 +15,9 @@
 
         // Manager
         ExpenseViewDepartment = 2001,
-        ExpenseApprove = 2002,
+        ExpenseManagerApprove = 2002,
         ExpenseReject = 2003,
+        ExpenseFinanceApprove = 2004,
 
         // Finance
         ExpenseViewApproved = 3001,

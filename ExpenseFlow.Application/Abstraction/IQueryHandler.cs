@@ -1,4 +1,5 @@
-﻿using ExpenseFlow.Domain.Base;
+﻿
+using ExpenseFlow.Domain.Base;
 using MediatR;
 
 namespace ExpenseFlow.Application.Abstraction

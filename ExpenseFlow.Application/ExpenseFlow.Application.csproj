@@ -7,6 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="Features\Dashboard\User\Command\BulkDelete\**" />
+    <Compile Remove="Features\Dashboard\User\Command\Delete\**" />
+    <Compile Remove="Features\Expense\Query\GetStatistics\**" />
+    <EmbeddedResource Remove="Features\Dashboard\User\Command\BulkDelete\**" />
+    <EmbeddedResource Remove="Features\Dashboard\User\Command\Delete\**" />
+    <EmbeddedResource Remove="Features\Expense\Query\GetStatistics\**" />
+    <None Remove="Features\Dashboard\User\Command\BulkDelete\**" />
+    <None Remove="Features\Dashboard\User\Command\Delete\**" />
+    <None Remove="Features\Expense\Query\GetStatistics\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="ClosedXML" Version="0.105.0" />
     <PackageReference Include="EasyDatabaseManager" Version="1.1.0" />
     <PackageReference Include="EFCore.BulkExtensions" Version="10.0.1" />
@@ -16,7 +28,6 @@
     <PackageReference Include="MailKit" Version="4.16.0" />
     <PackageReference Include="MediatR" Version="14.0.0" />
     <PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.15.0" />
-    <PackageReference Include="MimeKit" Version="4.16.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="QuestPDF" Version="2026.6.1" />
     <PackageReference Include="SixLabors.ImageSharp" Version="3.1.12" />
@@ -49,8 +60,6 @@
     <Folder Include="Features\Expense\Command\Delete\" />
     <Folder Include="Features\Expense\Command\Import\" />
     <Folder Include="Features\Expense\Command\Update\" />
-    <Folder Include="Features\Expense\Command\UpdateStatus\" />
-    <Folder Include="Features\Expense\Query\GetStatistics\" />
     <Folder Include="Features\Dashboard\Notification\Command\Add\" />
     <Folder Include="Features\Dashboard\Notification\Command\Delete\" />
     <Folder Include="Features\Dashboard\Notification\Command\UpdateStatus\" />
@@ -67,8 +76,6 @@
     <Folder Include="Features\Dashboard\Statistics\Category\" />
     <Folder Include="Features\Dashboard\Statistics\Monthly\" />
     <Folder Include="Features\Dashboard\Statistics\Overview\" />
-    <Folder Include="Features\Dashboard\User\Command\BulkDelete\" />
-    <Folder Include="Features\Dashboard\User\Command\Delete\" />
     <Folder Include="Features\Dashboard\User\Command\Import\" />
     <Folder Include="Features\Dashboard\User\Command\Update\" />
     <Folder Include="Features\Dashboard\User\Command\UpdateStatus\" />

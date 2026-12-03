@@ -1,7 +1,7 @@
-﻿using ExpenseFlow.Domain.Shared.Enum;
+﻿
+using ExpenseFlow.Domain.Shared.Enum;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections;
-
 namespace ExpenseFlow.Domain.Base
 {
     public class Result
@@ -33,13 +33,19 @@ namespace ExpenseFlow.Domain.Base
                     throw new InternalServerException(errorMessage);
                 case ResultStatus.UnAuthenticated:
                     throw new UnAuthorizedException(errorMessage.ToString());
+                case ResultStatus.Forbidden:
+                    throw new ForbiddenException(errorMessage);
                 default:
                     throw new InternalServerException(errorMessage);
+
             }
 
         }
 
-
+        public void ThrowException(object value, ResultStatus notFound)
+        {
+            throw new NotImplementedException();
+        }
     }
 
     public class Result<TEntity> : Result

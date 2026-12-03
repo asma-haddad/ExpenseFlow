@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ExpenseFlow | المصاريف</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header><a class="brand" href="/">Expense<span>Flow</span></a><span>إدارة المصاريف</span></header>
+  <main>
+    <section id="login-view" class="login card" aria-labelledby="login-title">
+      <span class="eyebrow">أهلًا بعودتك</span>
+      <h1 id="login-title">مصاريفك، بمكان واحد.</h1>
+      <p>سجّل الدخول لمتابعة المصاريف المتاحة لحسابك.</p>
+      <form id="login-form">
+        <label for="email">البريد الإلكتروني</label>
+        <input id="email" name="email" type="email" autocomplete="username" required dir="ltr" placeholder="name@example.com">
+        <label for="password">كلمة المرور</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required dir="ltr">
+        <button id="login-button" type="submit">تسجيل الدخول</button>
+      </form>
+      <p id="login-message" class="message" role="status" aria-live="polite"></p>
+      <small>تنتهي جلسة الواجهة عند تحديث الصفحة أو إغلاقها.</small>
+    </section>
+    <section id="expenses-view" hidden aria-labelledby="expenses-title">
+      <div class="toolbar"><div><span class="eyebrow">مساحة العمل</span><h1 id="expenses-title" tabindex="-1">قائمة المصاريف</h1><p>المصاريف المتاحة حسب صلاحيات حسابك الحالي.</p></div><button id="logout" class="secondary">تسجيل الخروج</button></div>
+      <div class="card">
+        <div class="toolbar"><p id="count">المصاريف</p><button id="refresh" class="secondary">تحديث القائمة</button></div>
+        <p id="expenses-message" class="message" role="status" aria-live="polite"></p>
+        <div id="table-wrap" class="table-wrap" hidden><table><thead><tr><th scope="col">عنوان المصروف</th><th scope="col">المبلغ</th><th scope="col">الحالة</th></tr></thead><tbody id="expenses-body"></tbody></table></div>
+        <nav id="pagination" class="pagination" aria-label="صفحات المصاريف" hidden><button id="previous" class="secondary">السابق</button><span id="page-label"></span><button id="next" class="secondary">التالي</button></nav>
+      </div>
+    </section>
+  </main>
+  <footer>ExpenseFlow · متابعة واضحة لكل مصروف</footer>
+</body>
+</html>

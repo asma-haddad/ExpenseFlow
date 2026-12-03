@@ -1,4 +1,5 @@
-﻿using ExpenseFlow.Application.Services.Interface;
+﻿using ExpenseFlow.Application.Services.Email;
+using ExpenseFlow.Application.Services.Interface;
 using ExpenseFlow.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
@@ -9,10 +10,13 @@ namespace ExpenseFlow.Application.Services.Helper
     {
         public readonly AppDbContext _context;
         public readonly ILogger<ExpenseReminderJob> _logger;
-        public ExpenseReminderJob(AppDbContext context, ILogger<ExpenseReminderJob> logger)
+        private readonly IEmailService _emailService;
+
+        public ExpenseReminderJob(AppDbContext context, ILogger<ExpenseReminderJob> logger, IEmailService emailService)
         {
             _context = context;
             _logger = logger;
+            _emailService = emailService;
         }
 
         public async Task RemindAsync(Guid expenseId)
@@ -48,6 +52,18 @@ namespace ExpenseFlow.Application.Services.Helper
                 manager.Id,
                 manager.Email,
                 expense.Id);
+            if (string.IsNullOrWhiteSpace(manager.Email))
+            {
+                _logger.LogWarning(
+                    "No manager email found for expense {ExpenseId}.", expenseId);
+                return;
+            }
+
+            await _emailService.SendAsync(
+                manager.Email,
+                "مصروف بانتظار الموافقة",
+                "في مصروف بانتظار موافقتك. افتح ExpenseFlow لمراجعته.");
         }
+
     }
 }

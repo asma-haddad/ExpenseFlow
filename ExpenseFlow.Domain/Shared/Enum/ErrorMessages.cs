@@ -94,7 +94,12 @@
         public static string YouCantDeleteTrainerBecauseAssignedToCourse => nameof(YouCantDeleteTrainerBecauseAssignedToCourse);
         public static string CannotOpenEnrollmentAfterRegistrationCloseDate => nameof(CannotOpenEnrollmentAfterRegistrationCloseDate);
 
-
+        public static string ExpenseNotFound => nameof(ExpenseNotFound);
+        public static string ExpenseNotPendingManagerApproval => nameof(ExpenseNotPendingManagerApproval);
+        public static string ExpenseNotPendingFinanceApproval => nameof(ExpenseNotPendingFinanceApproval);
+        public static string UnsupportedExpenseStatus => nameof(UnsupportedExpenseStatus);
+        public static string ExpenseOutsideYourDepartment => nameof(ExpenseOutsideYourDepartment);
+        public static string ExpenseApprovalConditionsChanged => nameof(ExpenseApprovalConditionsChanged);
     }
 
 }

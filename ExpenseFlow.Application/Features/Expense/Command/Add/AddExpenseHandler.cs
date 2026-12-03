@@ -28,10 +28,12 @@ namespace ExpenseFlow.Application.Features.Expense.Command.Add
                 UserId = request.UserId,
             };
             await context.Expense.AddAsync(entity, cancellationToken);
+            await context.SaveChangesAsync(cancellationToken);
+
             BackgroundJob.Schedule<IExpenseReminderJob>(
-            job => job.RemindAsync(entity.Id),
-             TimeSpan.FromMinutes(1));
-            await context.SaveChangesAsync();
+                job => job.RemindAsync(entity.Id),
+                TimeSpan.FromMinutes(1));
+
             return result;
         }
     }

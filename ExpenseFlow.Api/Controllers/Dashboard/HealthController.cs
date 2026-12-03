@@ -13,7 +13,7 @@ public class HealthController(ISender sender) : ControllerBase
 {
     [HttpGet]
     [Produces(typeof(GetAllDataResponse<GetAllUserQuery.Response>))]
-    [DashboardAuthorized((PermissionType.ExpenseApprove))]
+    [DashboardAuthorized((PermissionType.ExpenseFinanceApprove))]
     public async Task<IActionResult> GetAllUser([FromQuery] GetAllUserQuery.Request request)
     {
         var result = await sender.Send(request);

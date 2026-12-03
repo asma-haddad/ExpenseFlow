@@ -20,7 +20,7 @@ namespace ExpenseFlow.Infrastructure.Seeder
         public static readonly PermissionType[] Manager =
         {
         PermissionType.ExpenseViewDepartment,
-        PermissionType.ExpenseApprove,
+        PermissionType.ExpenseManagerApprove,
         PermissionType.ExpenseReject,
     };
 
@@ -31,7 +31,9 @@ namespace ExpenseFlow.Infrastructure.Seeder
         PermissionType.ExpenseViewApproved,
         PermissionType.ExpenseMarkAsPaid,
         PermissionType.ExpenseViewReports,
-        PermissionType.ExpenseViewAll
+        PermissionType.ExpenseViewAll,
+        PermissionType.ExpenseFinanceApprove,
+
     };
 
 
