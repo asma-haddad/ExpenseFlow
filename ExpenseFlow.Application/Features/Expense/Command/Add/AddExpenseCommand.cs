@@ -6,7 +6,6 @@ namespace ExpenseFlow.Application.Features.Expense.Command.Add
     {
         public class Request : ICommand
         {
-            public Guid UserId { get; set; }
             public Guid CategoryId { get; set; }
 
             public double Amount { get; set; } = 0;

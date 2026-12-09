@@ -22,7 +22,7 @@ public class DashboardAuthorized
     {
         var db =
             context.HttpContext
-                .RequestServices
+              .RequestServices
                 .GetRequiredService<AppDbContext>();
 
         string? userClaim =

@@ -13,57 +13,107 @@ namespace ExpenseFlow.Application.Features.Dashboard.User.Command.Add
     public class AddUserHandler : BaseService, ICommandHandler<AddUserCommand.Request>
     {
         private readonly IEnumerable<IUserRoleHandler> _roleHandlers;
-        public AddUserHandler(AppDbContext context, IHttpContextAccessor httpContextAccessor, IEnumerable<IUserRoleHandler> roleHandlers) : base(context, httpContextAccessor)
+
+        public AddUserHandler(
+            AppDbContext context,
+            IHttpContextAccessor httpContextAccessor,
+            IEnumerable<IUserRoleHandler> roleHandlers)
+            : base(context, httpContextAccessor)
         {
             _roleHandlers = roleHandlers;
         }
-        public async Task<Result> Handle(AddUserCommand.Request request, CancellationToken cancellationToken)
+
+        public async Task<Result> Handle(
+            AddUserCommand.Request request,
+            CancellationToken cancellationToken)
         {
             var result = new Result();
-            var role = await context.Role.FirstOrDefaultAsync(x => x.Id == request.RoleId, cancellationToken);
-            if (role == null)
-            {
-                result.ThrowException(ErrorMessages.NotFound, ResultStatus.NotFound);
-            }
-            var roleHandler = _roleHandlers.FirstOrDefault(x => x.RoleType == role.RoleType);
-            var needsDepartment = roleHandler?.RequiresDepartment ?? false;
+            var currentUserId = UserId;
 
-            if (needsDepartment && request.DepartmentId == null)
+            var companyId = await context.User
+                .Where(user => user.Id == currentUserId && user.IsActive)
+                .Select(user => (Guid?)user.CompanyId)
+                .SingleOrDefaultAsync(cancellationToken);
+
+            if (currentUserId == Guid.Empty || companyId is null)
             {
-                result.ThrowException(ErrorMessages.DepartmentIsRequired, ResultStatus.ValidationError);
+                result.ThrowException(
+                    ErrorMessages.CurrentUserUnavailable,
+                    ResultStatus.ValidationError);
+
+                return result;
             }
-            if (request.DepartmentId.HasValue)
+
+            var role = await context.Role
+                .FirstOrDefaultAsync(
+                    role => role.Id == request.RoleId,
+                    cancellationToken);
+
+            if (role is null)
             {
-                var departmentId = request.DepartmentId.Value;
+                result.ThrowException(
+                    ErrorMessages.NotFound,
+                    ResultStatus.NotFound);
+
+                return result;
+            }
+
+            var roleHandler = _roleHandlers
+                .FirstOrDefault(handler => handler.RoleType == role.RoleType);
+
+            if (roleHandler?.RequiresDepartment == true && request.DepartmentId is null)
+            {
+                result.ThrowException(
+                    ErrorMessages.DepartmentIsRequired,
+                    ResultStatus.ValidationError);
+
+                return result;
+            }
+
+            if (request.DepartmentId is Guid departmentId)
+            {
                 var departmentExists = await context.Department
-                    .AnyAsync(x => x.Id == departmentId, cancellationToken);
+                    .AnyAsync(
+                        department => department.Id == departmentId
+                            && department.CompanyId == companyId.Value,
+                        cancellationToken);
+
                 if (!departmentExists)
                 {
-                    result.ThrowException(ErrorMessages.NotFound, ResultStatus.NotFound);
+                    result.ThrowException(
+                        ErrorMessages.NotFound,
+                        ResultStatus.NotFound);
+
+                    return result;
                 }
             }
+
             var user = new UserModel
             {
-                Email = request.Email,
-                RoleId = request.RoleId,
-                LastName = request.LastName,
                 FirstName = request.FirstName,
+                LastName = request.LastName,
+                Email = request.Email,
                 PasswordHash = PasswordHelper.HashPassword(request.Password),
-                DepartmentId = request.DepartmentId
+                RoleId = role.Id,
+                DepartmentId = request.DepartmentId,
+                CompanyId = companyId.Value
             };
 
-            if (roleHandler != null)
+            if (roleHandler is not null)
             {
-                await roleHandler.BeforeSaveAsync(user, request.DepartmentId, cancellationToken);
+                await roleHandler.BeforeSaveAsync(
+                    user, request.DepartmentId, cancellationToken);
             }
-            await context.User.AddAsync(user, cancellationToken);
 
+            await context.User.AddAsync(user, cancellationToken);
             await context.SaveChangesAsync(cancellationToken);
 
-            if (roleHandler != null)
+            if (roleHandler is not null)
             {
-                await roleHandler.AfterSaveAsync(user, request.DepartmentId, cancellationToken);
+                await roleHandler.AfterSaveAsync(
+                    user, request.DepartmentId, cancellationToken);
             }
+
             return result;
         }
     }

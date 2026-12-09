@@ -100,6 +100,7 @@
         public static string UnsupportedExpenseStatus => nameof(UnsupportedExpenseStatus);
         public static string ExpenseOutsideYourDepartment => nameof(ExpenseOutsideYourDepartment);
         public static string ExpenseApprovalConditionsChanged => nameof(ExpenseApprovalConditionsChanged);
+        public static string CurrentUserUnavailable => nameof(CurrentUserUnavailable);
     }
 
 }

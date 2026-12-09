@@ -1,4 +1,5 @@
 using ExpenseFlow.Domain.Model.Base;
+using ExpenseFlow.Domain.Model.Company;
 using ExpenseFlow.Domain.Model.Department;
 using ExpenseFlow.Domain.Model.Expense;
 
@@ -17,6 +18,8 @@ public class UserModel : BaseModel
 
     public Guid? DepartmentId { get; set; }
     public DepartmentModel? Department { get; set; }
+    public Guid CompanyId { get; set; }
+    public CompanyModel Company { get; set; } = null!;
     public ICollection<ExpenseModel> Expenses { get; set; }
     public ICollection<DepartmentModel> ManagedDepartments { get; set; } = new List<DepartmentModel>();
 }

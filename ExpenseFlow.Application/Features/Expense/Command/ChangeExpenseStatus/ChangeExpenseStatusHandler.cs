@@ -16,7 +16,6 @@ public class ChangeExpenseStatusHandler
         : base(context, httpContextAccessor)
     {
     }
-
     public async Task<Result> Handle(
         ChangeExpenseStatusCommand.Request request,
         CancellationToken cancellationToken)

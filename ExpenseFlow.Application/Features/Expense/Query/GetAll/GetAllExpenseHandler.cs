@@ -26,6 +26,7 @@ namespace ExpenseFlow.Application.Features.Expense.Query.GetAll
             var currentUser = await context.User.Where(x => x.Id == UserId)
                 .Select(x => new
                 {
+                    x.Role.RoleType,
                     Permissions = x.Role.RolePermissions
                     .Select(x => x.Permission.Name)
                     .ToList()
@@ -47,7 +48,12 @@ namespace ExpenseFlow.Application.Features.Expense.Query.GetAll
 
             else if (currentUser.Permissions.Contains(PermissionType.ExpenseViewAll.ToString()))
             {
-
+                if (currentUser.RoleType == RoleType.Finance)
+                {
+                    query = query.Where(x =>
+                        x.ExpenseStatus == ExpenseStatus.PendingFinanceApproval ||
+                        x.ExpenseStatus == ExpenseStatus.Approved);
+                }
             }
             else if (currentUser.Permissions.Contains(PermissionType.ExpenseViewDepartment.ToString()))
             {
@@ -84,8 +90,7 @@ namespace ExpenseFlow.Application.Features.Expense.Query.GetAll
                             UserId = u.UserId,
                             Name = u.User.FirstName + " " + u.User.LastName,
                         }
-                    }, request, cancellationToken
-                    );
+                    }, request, cancellationToken);
             result.Data = data;
 
             return result;

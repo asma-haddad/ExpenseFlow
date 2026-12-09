@@ -2,6 +2,7 @@ using ExpenseFlow.Domain.Base.Language;
 using ExpenseFlow.Domain.Model.AuditLog;
 using ExpenseFlow.Domain.Model.Base;
 using ExpenseFlow.Domain.Model.Category;
+using ExpenseFlow.Domain.Model.Company;
 using ExpenseFlow.Domain.Model.Department;
 using ExpenseFlow.Domain.Model.Expense;
 using ExpenseFlow.Domain.Model.User;
@@ -33,6 +34,8 @@ public class AppDbContext : DbContext
     public DbSet<PermissionModel> Permission { get; set; }
     public DbSet<PermissionRoleModel> RolePermission { get; set; }
     public DbSet<SessionModel> Session { get; set; }
+    public DbSet<CompanyModel> Company { get; set; }
+
 
     #endregion
     #region

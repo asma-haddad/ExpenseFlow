@@ -246,10 +246,48 @@ namespace ExpenseFlow.Infrastructure.Migrations
                     b.ToTable("Category");
                 });
 
+            modelBuilder.Entity("ExpenseFlow.Domain.Model.Company.CompanyModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsValid")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Company");
+                });
+
             modelBuilder.Entity("ExpenseFlow.Domain.Model.Department.DepartmentModel", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CompanyId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
@@ -283,6 +321,8 @@ namespace ExpenseFlow.Infrastructure.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CompanyId");
 
                     b.HasIndex("ManagerId");
 
@@ -347,6 +387,9 @@ namespace ExpenseFlow.Infrastructure.Migrations
                     b.Property<Guid>("CategoryId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -386,6 +429,8 @@ namespace ExpenseFlow.Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
+
+                    b.HasIndex("CompanyId");
 
                     b.HasIndex("UserId");
 
@@ -623,6 +668,9 @@ namespace ExpenseFlow.Infrastructure.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -667,6 +715,8 @@ namespace ExpenseFlow.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CompanyId");
+
                     b.HasIndex("DepartmentId");
 
                     b.HasIndex("RoleId");
@@ -702,11 +752,19 @@ namespace ExpenseFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseFlow.Domain.Model.Department.DepartmentModel", b =>
                 {
+                    b.HasOne("ExpenseFlow.Domain.Model.Company.CompanyModel", "Company")
+                        .WithMany("Departments")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ExpenseFlow.Domain.Model.User.UserModel", "Manager")
                         .WithMany("ManagedDepartments")
                         .HasForeignKey("ManagerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Company");
 
                     b.Navigation("Manager");
                 });
@@ -730,6 +788,12 @@ namespace ExpenseFlow.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("ExpenseFlow.Domain.Model.Company.CompanyModel", "Company")
+                        .WithMany("Expenses")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ExpenseFlow.Domain.Model.User.UserModel", "User")
                         .WithMany("Expenses")
                         .HasForeignKey("UserId")
@@ -737,6 +801,8 @@ namespace ExpenseFlow.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Category");
+
+                    b.Navigation("Company");
 
                     b.Navigation("User");
                 });
@@ -782,6 +848,12 @@ namespace ExpenseFlow.Infrastructure.Migrations
 
             modelBuilder.Entity("ExpenseFlow.Domain.Model.User.UserModel", b =>
                 {
+                    b.HasOne("ExpenseFlow.Domain.Model.Company.CompanyModel", "Company")
+                        .WithMany("Users")
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("ExpenseFlow.Domain.Model.Department.DepartmentModel", "Department")
                         .WithMany("Employees")
                         .HasForeignKey("DepartmentId");
@@ -791,6 +863,8 @@ namespace ExpenseFlow.Infrastructure.Migrations
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Company");
 
                     b.Navigation("Department");
 
@@ -810,6 +884,15 @@ namespace ExpenseFlow.Infrastructure.Migrations
             modelBuilder.Entity("ExpenseFlow.Domain.Model.Category.CategoryModel", b =>
                 {
                     b.Navigation("Expenses");
+                });
+
+            modelBuilder.Entity("ExpenseFlow.Domain.Model.Company.CompanyModel", b =>
+                {
+                    b.Navigation("Departments");
+
+                    b.Navigation("Expenses");
+
+                    b.Navigation("Users");
                 });
 
             modelBuilder.Entity("ExpenseFlow.Domain.Model.Department.DepartmentModel", b =>
